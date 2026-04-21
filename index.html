@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lina Lopes — Selected Digital Works</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500&family=Inter:wght@300;400;500;600&family=Courier+Prime:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --deep-purple: #22113e;
+        --gray-green: #cad8d8;
+        --pink: #ea7dff;
+        --turquoise: #08f2db;
+        --paper: #fbfbfa;
+        --text: #22113e;
+        --line: rgba(34, 17, 62, 0.12);
+        --line-strong: rgba(34, 17, 62, 0.2);
+        --shadow: 0 20px 60px rgba(34, 17, 62, 0.08);
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--text);
+        font-family: "Inter", system-ui, sans-serif;
+      }
+
+      a { color: inherit; text-decoration: none; }
+      img, video { display: block; max-width: 100%; }
+
+      .title-font { font-family: "Space Grotesk", system-ui, sans-serif; }
+      .mono-font  { font-family: "Courier Prime", monospace; }
+
+      .page-shell { min-height: 100vh; }
+
+      .container {
+        width: min(1280px, calc(100% - 48px));
+        margin: 0 auto;
+      }
+
+      /* ── TOPBAR ── */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        backdrop-filter: blur(14px);
+        background: rgba(251, 251, 250, 0.88);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .topbar-inner {
+        min-height: 76px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      .brand-title {
+        margin: 0;
+        font-size: 1.15rem;
+        font-weight: 400;
+        letter-spacing: 0.04em;
+      }
+
+      .brand-sub {
+        margin-top: 4px;
+        font-size: 0.72rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        opacity: 0.72;
+      }
+
+      .topnav {
+        display: flex;
+        gap: 24px;
+        align-items: center;
+        font-size: 0.95rem;
+      }
+
+      .topnav a { position: relative; }
+
+      .topnav a::after {
+        content: "";
+        position: absolute;
+        left: 0; bottom: -6px;
+        width: 100%; height: 1px;
+        background: currentColor;
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 180ms ease;
+      }
+
+      .topnav a:hover::after { transform: scaleX(1); }
+
+      /* ── HERO ── */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        min-height: 100vh;
+        border-bottom: 1px solid var(--line);
+        cursor: none;
+        background:
+          linear-gradient(to right,  rgba(34,17,62,0.08) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(34,17,62,0.08) 1px, transparent 1px),
+          radial-gradient(circle at 20% 22%, rgba(234,125,255,0.18), transparent 24%),
+          radial-gradient(circle at 78% 30%, rgba(8,242,219,0.18),   transparent 22%),
+          radial-gradient(circle at 48% 84%, rgba(202,216,216,0.4),  transparent 30%),
+          var(--paper);
+        background-size: 44px 44px, 44px 44px, auto, auto, auto, auto;
+      }
+
+      /* canvas sits behind HTML content */
+      #hero-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      /* custom cursor */
+      #cursor-dot {
+        position: absolute;
+        width: 7px; height: 7px;
+        border-radius: 50%;
+        background: var(--pink);
+        pointer-events: none;
+        transform: translate(-50%,-50%);
+        z-index: 20;
+        opacity: 0;
+        transition: opacity 200ms;
+      }
+
+      #cursor-ring {
+        position: absolute;
+        width: 38px; height: 38px;
+        border-radius: 50%;
+        border: 1px solid rgba(234,125,255,0.45);
+        pointer-events: none;
+        transform: translate(-50%,-50%);
+        z-index: 20;
+        opacity: 0;
+        transition: opacity 200ms;
+      }
+
+      .hero:hover #cursor-dot,
+      .hero:hover #cursor-ring { opacity: 1; }
+
+      /* hero content sits above canvas */
+      .hero-inner {
+        position: relative;
+        z-index: 2;
+        min-height: calc(100vh - 76px);
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 56px 0 52px;
+      }
+
+      .eyebrow {
+        /* margin: 0 0 24px; */
+        font-size: 0.74rem;
+        letter-spacing: 0.26em;
+        text-transform: uppercase;
+        opacity: 0.72;
+      }
+
+      /* The h1 is invisible — canvas draws it — but we keep it for a11y */
+      .hero h1 {
+        position: absolute;
+        width: 1px; height: 1px;
+        overflow: hidden;
+        clip: rect(0,0,0,0);
+        white-space: nowrap;
+      }
+
+      .hero-lead {
+        max-width: 680px;
+        margin-top: 0;
+        font-size: 1.08rem;
+        line-height: 1.8;
+        opacity: 0.9;
+      }
+
+      .hero-actions {
+        margin-top: 32px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .button, .ghost-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 14px 18px;
+        border-radius: 2px;
+        font-size: 0.86rem;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        transition: transform 160ms ease, background 160ms ease, color 160ms ease, border-color 160ms ease;
+        cursor: pointer;
+      }
+
+      .button {
+        background: var(--deep-purple);
+        color: white;
+        border: 1px solid var(--deep-purple);
+      }
+
+      .button:hover {
+        transform: translateY(-2px);
+        background: var(--pink);
+        color: var(--deep-purple);
+        border-color: var(--pink);
+      }
+
+      .ghost-button {
+        background: transparent;
+        border: 1px solid var(--deep-purple);
+        color: var(--deep-purple);
+      }
+
+      .ghost-button:hover {
+        transform: translateY(-2px);
+        background: var(--gray-green);
+      }
+
+      .hero-meta {
+        margin-top: 18px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .meta-chip {
+        padding: 6px 10px;
+        border: 1px solid var(--line-strong);
+        font-size: 0.7rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        background: rgba(255,255,255,0.74);
+      }
+
+      /* ── PROJECTS ── */
+      .projects { padding: 92px 0; }
+
+      .section-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 24px;
+        align-items: end;
+        margin-bottom: 40px;
+      }
+
+      .section-head h2 {
+        margin: 12px 0 0;
+        font-size: clamp(2.2rem, 5vw, 4.5rem);
+        line-height: 0.98;
+        font-weight: 300;
+        letter-spacing: -0.04em;
+      }
+
+      .section-note {
+        max-width: 480px;
+        font-size: 1rem;
+        line-height: 1.7;
+        opacity: 0.8;
+      }
+
+      .project-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px;
+      }
+
+      .project-card {
+        background: white;
+        border: 1px solid var(--line);
+        overflow: hidden;
+        transition: transform 180ms ease, box-shadow 180ms ease;
+      }
+
+      .project-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow);
+      }
+
+      .project-accent { height: 8px; }
+      .project-accent.turquoise { background: var(--turquoise); }
+      .project-accent.pink      { background: var(--pink); }
+      .project-accent.gray      { background: var(--gray-green); }
+
+      .project-media {
+        position: relative;
+        height: 320px;
+        overflow: hidden;
+        border-bottom: 1px solid var(--line);
+        background:
+          radial-gradient(circle at 22% 22%, rgba(234,125,255,0.34), transparent 20%),
+          radial-gradient(circle at 82% 28%, rgba(8,242,219,0.22),   transparent 20%),
+          linear-gradient(145deg, rgba(255,255,255,0.06), transparent 40%),
+          var(--deep-purple);
+      }
+
+      .project-media::after {
+        content: "";
+        position: absolute;
+        left: 0; right: 0; bottom: 0;
+        height: 140px;
+        background: linear-gradient(to top, rgba(34,17,62,0.85) 0%, transparent 100%);
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .project-media-grid {
+        position: absolute;
+        inset: 0;
+        opacity: 0.28;
+        background:
+          linear-gradient(to right,  rgba(255,255,255,0.08) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px);
+        background-size: 24px 24px;
+      }
+
+      .project-placeholder {
+        position: absolute;
+        left: 20px; right: 20px; top: 76px;
+        padding: 16px;
+        border: 1px solid rgba(255,255,255,0.12);
+        background: rgba(255,255,255,0.08);
+        backdrop-filter: blur(8px);
+      }
+
+      .project-placeholder-label {
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        color: rgba(255,255,255,0.72);
+      }
+
+      .project-bars {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 8px;
+        align-items: end;
+        margin-top: 14px;
+        height: 110px;
+      }
+
+      .project-bars span { display: block; border-radius: 2px; }
+
+      .project-bottom {
+        position: absolute;
+        left: 20px; right: 20px; bottom: 20px;
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        align-items: end;
+        color: white;
+        z-index: 1;
+      }
+
+      .project-category {
+        font-size: 0.7rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.74);
+      }
+
+      .project-title {
+        margin: 10px 0 0;
+        font-size: 2rem;
+        font-weight: 300;
+        letter-spacing: -0.04em;
+      }
+
+      .project-index {
+        padding: 7px 11px;
+        border: 1px solid rgba(255,255,255,0.16);
+        font-size: 0.78rem;
+        color: rgba(255,255,255,0.84);
+      }
+
+      .project-content { padding: 24px; }
+
+      .project-text {
+        margin: 0;
+        font-size: 1rem;
+        line-height: 1.75;
+        opacity: 0.82;
+      }
+
+      .project-footer {
+        margin-top: 20px;
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        align-items: center;
+      }
+
+      .card-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+      .card-tag {
+        padding: 5px 8px;
+        font-size: 0.64rem;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+      }
+
+      .card-tag.filled  { background: var(--gray-green); }
+      .card-tag.outline { border: 1px solid var(--line); }
+
+      .project-link {
+        font-size: 0.76rem;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+      }
+
+      /* ── ADDITIONAL ── */
+      .additional {
+        padding: 92px 0;
+        background: var(--deep-purple);
+        color: white;
+        border-top: 1px solid rgba(255,255,255,0.08);
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+      }
+
+      .additional-grid {
+        display: grid;
+        grid-template-columns: 0.9fr 1.1fr;
+        gap: 40px;
+      }
+
+      .additional-item {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        padding: 16px;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.12);
+      }
+
+      .dot {
+        width: 12px; height: 12px;
+        border-radius: 50%;
+        flex: 0 0 auto;
+        margin-top: 4px;
+      }
+
+      .dot.turquoise { background: var(--turquoise); }
+      .dot.pink      { background: var(--pink); }
+
+      .additional-meta {
+        font-size: 0.68rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.62);
+      }
+
+      .additional-copy {
+        margin-top: 6px;
+        font-size: 1rem;
+        line-height: 1.8;
+        color: rgba(255,255,255,0.9);
+      }
+
+      .additional-card-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      /* ── CONTACT ── */
+      .contact { padding: 92px 0 110px; }
+
+      .contact-grid {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 40px;
+        align-items: end;
+      }
+
+      .contact-card {
+        padding: 28px;
+        border: 1px solid var(--line);
+        background: var(--gray-green);
+      }
+
+      .contact-text {
+        margin: 0;
+        font-size: 1rem;
+        line-height: 1.8;
+        opacity: 0.84;
+      }
+
+      .contact-actions {
+        margin-top: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .mobile-only { display: none; }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 1080px) {
+        .additional-grid,
+        .contact-grid,
+        .section-head { grid-template-columns: 1fr; }
+        .project-grid { grid-template-columns: 1fr; }
+      }
+
+      @media (max-width: 820px) {
+        .container { width: min(1280px, calc(100% - 28px)); }
+        .topnav { display: none; }
+        .mobile-only { display: inline-flex; }
+        .hero-inner { padding: 28px 0 36px; }
+        .hero-lead, .section-note, .project-text,
+        .additional-copy, .contact-text { font-size: 0.96rem; }
+        .project-media { height: 280px; }
+        .project-title { font-size: 1.6rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-shell">
+
+      <header class="topbar">
+        <div class="container topbar-inner">
+          <div>
+            <p class="brand-title title-font">Lina Lopes</p>
+            <div class="brand-sub mono-font">Front-end · UX · Creative Technology</div>
+          </div>
+          <nav class="topnav">
+            <a href="#projects">Projects</a>
+            <a href="#additional">Additional</a>
+            <a href="#contact">Contact</a>
+          </nav>
+          <a href="#projects" class="ghost-button mono-font mobile-only">Samples</a>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero" id="top">
+          <canvas id="hero-canvas"></canvas>
+          <div id="cursor-dot"></div>
+          <div id="cursor-ring"></div>
+
+          <div class="container hero-inner">
+            <h1 class="title-font">Interfaces for bodies, screens, and in-between spaces.</h1>
+
+            <div>
+              <p class="eyebrow mono-font">Selected digital interface work</p>
+              <p class="hero-lead">
+                A compact selection of front-end, UX, and creative interface work across
+                health, learning, narrative systems, and experimental digital experiences.
+              </p>
+              <!-- <div class="hero-actions">
+                <a href="#projects" class="button mono-font">View selected works</a>
+                <a href="#contact" class="ghost-button mono-font">Get in touch</a>
+              </div> -->
+              <div class="hero-meta">
+                <span class="meta-chip mono-font">Data & Health</span>
+                <span class="meta-chip mono-font">Learning Systems</span>
+                <span class="meta-chip mono-font">Narrative Interface</span>
+                <span class="meta-chip mono-font">Embodied AI</span>
+                <span class="meta-chip mono-font">Spatial Interaction</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── PROJECTS ── -->
+        <section class="projects" id="projects">
+          <div class="container">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow mono-font">Selected works</p>
+                <h2 class="title-font">From clear interfaces to poetic systems.</h2>
+              </div>
+              <p class="section-note">
+                Six curated samples moving from more applied interface work to more
+                experimental and performative digital experiences.
+              </p>
+            </div>
+
+            <div class="project-grid">
+
+              <article class="project-card">
+                <div class="project-accent turquoise"></div>
+                <div class="project-media">
+                  <div class="project-media-grid"></div>
+                  <video autoplay loop muted playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+                    <source src="screen4care.mp4" type="video/mp4">
+                  </video>
+                  <div class="project-bottom">
+                    <div>
+                      <div class="project-category mono-font">Data & Health</div>
+                      <h3 class="project-title title-font">Screen for Care</h3>
+                    </div>
+                    <div class="project-index mono-font">01</div>
+                  </div>
+                </div>
+                <div class="project-content">
+                  <p class="project-text">A medical-facing dashboard about rare disease screening, care pathways, and clinical visibility.</p>
+                  <div class="project-footer">
+                    <div class="card-tags">
+                      <span class="card-tag filled mono-font">Front-end</span>
+                      <span class="card-tag outline mono-font">UX</span>
+                    </div>
+                    <a href="https://linalopes.github.io/dashboard-screen4care/" class="project-link mono-font">Open project ↗</a>
+                  </div>
+                </div>
+              </article>
+
+              <article class="project-card">
+                <div class="project-accent pink"></div>
+                <div class="project-media">
+                  <div class="project-media-grid"></div>
+                  <video
+                    autoplay
+                    loop
+                    muted
+                    playsinline
+                    src="uma.mp4"
+                    style="width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0;"
+                  ></video>
+                  <div class="project-bottom">
+                    <div>
+                      <div class="project-category mono-font">Data & Care</div>
+                      <h3 class="project-title title-font">Breastfeeding Dashboard</h3>
+                    </div>
+                    <div class="project-index mono-font">02</div>
+                  </div>
+                </div>
+                <div class="project-content">
+                  <p class="project-text">Visualizing intimate daily data through tiles, timelines, and readable patterns across feeding routines.</p>
+                  <div class="project-footer">
+                    <div class="card-tags">
+                      <span class="card-tag filled mono-font">Front-end</span>
+                      <span class="card-tag outline mono-font">UX</span>
+                    </div>
+                    <a href="https://media.linalopes.info/dataviz/uma/" class="project-link mono-font">Open project ↗</a>
+                  </div>
+                </div>
+              </article>
+
+              <article class="project-card">
+                <div class="project-accent gray"></div>
+                <div class="project-media">
+                  <div class="project-media-grid"></div>
+                  <video autoplay loop muted playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+                    <source src="medical.mp4" type="video/mp4">
+                  </video>
+                  <div class="project-bottom">
+                    <div>
+                      <div class="project-category mono-font">Narrative Interface</div>
+                      <h3 class="project-title title-font">Medical Bodies</h3>
+                    </div>
+                    <div class="project-index mono-font">03</div>
+                  </div>
+                </div>
+                <div class="project-content">
+                  <p class="project-text">A digital artist notebook exploring the body, uncertainty, and care through an editorial web experience.</p>
+                  <div class="project-footer">
+                    <div class="card-tags">
+                      <span class="card-tag filled mono-font">Front-end</span>
+                      <span class="card-tag outline mono-font">Narrative</span>
+                    </div>
+                    <a href="https://medicalbodies.linalopes.info/#main" class="project-link mono-font">Open project ↗</a>
+                  </div>
+                </div>
+              </article>
+
+              <article class="project-card">
+                <div class="project-accent turquoise"></div>
+                <div class="project-media">
+                  <div class="project-media-grid"></div>
+                  <video autoplay loop muted playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+                    <source src="camino.mp4" type="video/mp4">
+                  </video>
+                  <div class="project-bottom">
+                    <div>
+                      <div class="project-category mono-font">Learning Systems</div>
+                      <h3 class="project-title title-font">Camino Navigation System</h3>
+                    </div>
+                    <div class="project-index mono-font">04</div>
+                  </div>
+                </div>
+                <div class="project-content">
+                  <p class="project-text">Instructional navigation design showing how content structure can guide learners across complex material.</p>
+                  <div class="project-footer">
+                    <div class="card-tags">
+                      <span class="card-tag filled mono-font">Front-end</span>
+                      <span class="card-tag outline mono-font">Learning</span>
+                    </div>
+                    <a href="https://camino-school-unofficial.github.io/centro-aprendizagem-ativa/" class="project-link mono-font">Open project ↗</a>
+                  </div>
+                </div>
+              </article>
+
+              <article class="project-card">
+                <div class="project-accent pink"></div>
+                <div class="project-media">
+                  <div class="project-media-grid"></div>
+                  <video autoplay loop muted playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+                    <source src="paper.mp4" type="video/mp4">
+                  </video>
+                  <div class="project-bottom">
+                    <div>
+                      <div class="project-category mono-font">Learning & Interaction</div>
+                      <h3 class="project-title title-font">Paper as an Interface</h3>
+                    </div>
+                    <div class="project-index mono-font">05</div>
+                  </div>
+                </div>
+                <div class="project-content">
+                  <p class="project-text">Interface thinking, teaching materials, and experimental navigation built around paper as a medium.</p>
+                  <div class="project-footer">
+                    <div class="card-tags">
+                      <span class="card-tag filled mono-font">Front-end</span>
+                      <span class="card-tag outline mono-font">Learning</span>
+                    </div>
+                    <a href="https://school-ai-paper-as-interface.vercel.app/" class="project-link mono-font">Open project ↗</a>
+                  </div>
+                </div>
+              </article>
+
+              <article class="project-card">
+                <div class="project-accent pink"></div>
+                <div class="project-media">
+                  <div class="project-media-grid"></div>
+                  <video autoplay loop muted playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+                    <source src="vignette.mp4" type="video/mp4">
+                  </video>
+                  <div class="project-bottom">
+                    <div>
+                      <div class="project-category mono-font">Generative Design</div>
+                      <h3 class="project-title title-font">Vignette Generator</h3>
+                    </div>
+                    <div class="project-index mono-font">06</div>
+                  </div>
+                </div>
+                <div class="project-content">
+                  <p class="project-text">A JavaScript tool that generates branded motion graphics for <a href="https://schoolai.linalopes.info/" style="text-decoration:underline;">School of Tomorrow's AI</a> social media. Animates identity assets into ready-to-export video frames, entirely in the browser.</p>
+                  <div class="project-footer">
+                    <div class="card-tags">
+                      <span class="card-tag filled mono-font">Front-end</span>
+                      <span class="card-tag outline mono-font">Generative</span>
+                    </div>
+                    <a href="https://linalopes.github.io/SchoolAI-vignette-generator/" class="project-link mono-font">Open project ↗</a>
+                  </div>
+                </div>
+              </article>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- ── ADDITIONAL ── -->
+        <section class="additional" id="additional">
+          <div class="container additional-grid">
+            <div>
+              <p class="eyebrow mono-font" style="color:rgba(255,255,255,0.68)">Additional experiments</p>
+              <h2 class="title-font" style="margin:10px 0 0;font-size:clamp(2.2rem,5vw,4.5rem);line-height:0.98;font-weight:300;letter-spacing:-0.04em">
+                Interfaces beyond the screen.
+              </h2>
+            </div>
+            <div class="additional-card-grid">
+              <div style="display:flex;flex-direction:column;gap:0;border:1px solid rgba(255,255,255,0.12);overflow:hidden;">
+                <video autoplay loop muted playsinline style="width:100%;height:160px;object-fit:cover;display:block;">
+                  <source src="sonnet.mp4" type="video/mp4">
+                </video>
+                <div style="padding:16px;">
+                  <div class="additional-meta mono-font">Language · Embodiment</div>
+                  <div class="additional-copy" style="margin-top:6px;font-size:0.95rem;">Mr. Sonnet</div>
+                  <div style="margin-top:6px;font-size:0.88rem;line-height:1.6;color:rgba(255,255,255,0.7);">A cardboard robot poet. Type a theme, and it recites an original poem aloud — language as physical performance.</div>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:0;border:1px solid rgba(255,255,255,0.12);overflow:hidden;">
+                <video autoplay loop muted playsinline style="width:100%;height:160px;object-fit:cover;display:block;">
+                  <source src="affective.mp4" type="video/mp4">
+                </video>
+                <div style="padding:16px;">
+                  <div class="additional-meta mono-font">Light · Embodiment</div>
+                  <div class="additional-copy" style="margin-top:6px;font-size:0.95rem;">Affective Atmosphere 2046</div>
+                  <div style="margin-top:6px;font-size:0.88rem;line-height:1.6;color:rgba(255,255,255,0.7);">A cloud of LED lights that responds to how you feel. Type your emotional state into an interface, and the light shifts.</div>
+                  <a href="https://blog.linalopes.info/text-to-light-affective-atmosphere-2046/" style="display:inline-block;margin-top:10px;font-size:0.76rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--turquoise);font-family:'Courier Prime',monospace;">Read more ↗</a>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:0;border:1px solid rgba(255,255,255,0.12);overflow:hidden;">
+                <video autoplay loop muted playsinline style="width:100%;height:160px;object-fit:cover;display:block;">
+                  <source src="postit.mp4" type="video/mp4">
+                </video>
+                <div style="padding:16px;">
+                  <div class="additional-meta mono-font">Projection · Embodiment</div>
+                  <div class="additional-copy" style="margin-top:6px;font-size:0.95rem;">Design Thinking in Mixed Reality</div>
+                  <div style="margin-top:6px;font-size:0.88rem;line-height:1.6;color:rgba(255,255,255,0.7);">Physical post-its become obstacles in a projected simulation. As you place them on the wall, falling balls bounce, stack, and make sound.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── CONTACT ── -->
+        <section class="contact" id="contact">
+          <div class="container contact-grid">
+            <div>
+              <p class="eyebrow mono-font">Contact</p>
+              <h2 class="title-font" style="margin:10px 0 0;max-width:860px;font-size:clamp(2.2rem,5vw,4.5rem);line-height:0.98;font-weight:300;letter-spacing:-0.04em">
+                Interested in the full context, live links, or additional documentation?
+              </h2>
+            </div>
+            <div class="contact-card">
+              <p class="contact-text">
+                This page is a concise sampler. Full project links, documentation videos,
+                and further details can be shared depending on the context.
+              </p>
+              <div class="contact-actions">
+                <a href="mailto:lilothink.science@gmail.com" class="button mono-font">Email Lina</a>
+                <a href="https://www.linkedin.com/in/linalopes/" class="ghost-button mono-font">LinkedIn / portfolio link</a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      // ── HERO PHYSICS ──────────────────────────────────────────────
+      const heroSection = document.getElementById('top');
+      const canvas      = document.getElementById('hero-canvas');
+      const ctx         = canvas.getContext('2d');
+      const cursorDot   = document.getElementById('cursor-dot');
+      const cursorRing  = document.getElementById('cursor-ring');
+
+      // ── TUNING ─────────────────────────────────────────────────────
+      // Font size: multiplier × window width, capped at MAX px
+      const FONT_SCALE = 0.072;   // bigger = larger text (try 0.06–0.09)
+      const FONT_MAX   = 88;      // hard cap in px
+
+      // Vertical position: 0 = top, 1 = bottom of hero
+      const VERT_POS   = 0.32;    // try 0.30–0.50
+
+      // Left margin: fraction of hero width
+      const LEFT_PAD   = 0.038;   // try 0.03–0.08
+
+      // Line height: multiplier of font size
+      const LINE_HEIGHT = 1.1;   // try 1.1–1.4
+
+      // Repulsion radius in px
+      const REPEL_R  = 90;
+      // ───────────────────────────────────────────────────────────────
+
+      const PHRASE_LINES = [
+        'Interfaces for',
+        'bodies, screens,',
+        'and in-between',
+        'spaces.'
+      ];
+
+      const EASE     = 0.055;
+      const FRICTION = 0.78;
+
+      let W, H, dpr, fontSize, letters = [];
+      const mouse = { x: -9999, y: -9999, active: false };
+
+      function applyFont(size) {
+        ctx.font         = `300 ${size}px 'Space Grotesk', system-ui, sans-serif`;
+        ctx.textAlign    = 'left';
+        ctx.textBaseline = 'alphabetic';
+      }
+
+      function rebuild() {
+        dpr = window.devicePixelRatio || 1;
+        W   = heroSection.clientWidth;
+        H   = heroSection.clientHeight;
+        canvas.width  = W * dpr;
+        canvas.height = H * dpr;
+        ctx.scale(dpr, dpr);
+        buildLetters();
+      }
+
+      function buildLetters() {
+        letters  = [];
+        fontSize = Math.min(W * FONT_SCALE, FONT_MAX);
+        applyFont(fontSize);
+
+        const lineH   = fontSize * LINE_HEIGHT;
+        const totalH  = PHRASE_LINES.length * lineH;
+        const originY = (H * VERT_POS) - (totalH / 2) + fontSize * 0.82;
+        const leftPad = W * LEFT_PAD;
+
+        PHRASE_LINES.forEach((line, li) => {
+          const baseY = originY + li * lineH;
+          let cx = leftPad;
+
+          for (const ch of line) {
+            const chW = ctx.measureText(ch).width;
+            letters.push({
+              ch,
+              bx: cx + chW / 2,
+              by: baseY,
+              x:  cx + chW / 2,
+              y:  baseY,
+              vx: 0, vy: 0,
+            });
+            cx += chW;
+          }
+        });
+      }
+
+      function frame() {
+        ctx.clearRect(0, 0, W, H);
+        applyFont(fontSize);
+        ctx.textAlign    = 'center';
+        ctx.textBaseline = 'alphabetic';
+
+        for (const l of letters) {
+          if (mouse.active) {
+            const dx   = l.x - mouse.x;
+            const dy   = l.y - mouse.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            if (dist < REPEL_R) {
+              const f = Math.pow(1 - dist / REPEL_R, 1.6) * 14;
+              l.vx += (dx / dist) * f;
+              l.vy += (dy / dist) * f;
+            }
+          }
+
+          l.vx += (l.bx - l.x) * EASE;
+          l.vy += (l.by - l.y) * EASE;
+          l.vx *= FRICTION;
+          l.vy *= FRICTION;
+          l.x  += l.vx;
+          l.y  += l.vy;
+
+          const speed = Math.hypot(l.vx, l.vy);
+          const t = Math.min(speed / 8, 1);
+          // dark purple → pink as speed increases
+          const r = Math.round(34  + (234 - 34)  * t);
+          const g = Math.round(17  + (125 - 17)  * t);
+          const b = Math.round(62  + (255 - 62)  * t);
+
+          ctx.save();
+          ctx.translate(l.x, l.y);
+          ctx.rotate(Math.atan2(l.vy, l.vx) * 0.04);
+          ctx.fillStyle = `rgb(${r},${g},${b})`;
+          ctx.fillText(l.ch, 0, 0);
+          ctx.restore();
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      heroSection.addEventListener('mousemove', e => {
+        const r = heroSection.getBoundingClientRect();
+        mouse.x = e.clientX - r.left;
+        mouse.y = e.clientY - r.top;
+        mouse.active = true;
+        cursorDot.style.left  = mouse.x + 'px';
+        cursorDot.style.top   = mouse.y + 'px';
+        cursorRing.style.left = mouse.x + 'px';
+        cursorRing.style.top  = mouse.y + 'px';
+      });
+
+      heroSection.addEventListener('mouseleave', () => {
+        mouse.active = false;
+        mouse.x = -9999; mouse.y = -9999;
+      });
+
+      window.addEventListener('resize', rebuild);
+
+      // Render immediately with system font, re-build when web font arrives
+      rebuild();
+      frame();
+      document.fonts.load(`300 80px 'Space Grotesk'`).then(() => rebuild()).catch(() => {});
+    </script>
+  </body>
+</html>
